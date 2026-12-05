@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aetherly Bot Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2a',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 bg-emerald-500/10 border border-emerald-500/30 rounded-lg flex items-center justify-center text-emerald-400 font-bold text-lg">
+                    🤖
+                </div>
+                <h1 class="text-lg font-bold tracking-tight text-white">Aetherly Bot Manager</h1>
+            </div>
+            <div class="flex items-center space-x-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
+                    Online
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow">
+        <!-- Hero Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl mb-8">
+            <div class="max-w-3xl">
+                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-3">Selamat Datang di Panel Bot WhatsApp Kamu!</h2>
+                <p class="text-slate-400 text-sm md:text-base leading-relaxed mb-6">
+                    Halaman ini dikonfigurasi langsung untuk memantau status bot, manajemen perintah (commands), serta pengaturan web hook secara praktis dan real-time.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="https://github.com/RannMC2/wa-manager-bot" target="_blank" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20 text-sm">
+                        📁 Repositori GitHub
+                    </a>
+                    <span class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-sm">
+                        Status: Aktif & Berjalan
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Info Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="text-slate-400 text-sm font-medium mb-1">Total Perintah</div>
+                <div class="text-2xl font-bold text-white">Aktif</div>
+                <p class="text-xs text-slate-500 mt-2">Perintah modular siap dieksekusi</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="text-slate-400 text-sm font-medium mb-1">Runtime Environment</div>
+                <div class="text-2xl font-bold text-emerald-400">Node.js v24</div>
+                <p class="text-xs text-slate-500 mt-2">Stabil dan optimal</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+                <div class="text-slate-400 text-sm font-medium mb-1">Deployment Platform</div>
+                <div class="text-2xl font-bold text-blue-400">Netlify</div>
+                <p class="text-xs text-slate-500 mt-2">Otomatis sinkron dengan GitHub</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Aetherly Bot. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>
