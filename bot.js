@@ -1,4 +1,6 @@
 import express from 'express'
+import cors from 'cors'
+app.use(cors());
 import { attachHubSock } from './hub/index.js'
 // ============================================================
 //  bot.js - satu "bot" = satu koneksi WhatsApp
