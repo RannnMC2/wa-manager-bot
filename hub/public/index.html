@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Chat Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+@property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+:root {
+  --text: #f5f3ff;
+  --muted: #b9b2dc;
+  --d1: #7b86ff;
+  --d2: #5964f0;
+  --w1: #3be8a0;
+  --w2: #12a36b;
+  --pink: #ff5fb0;
+  --cyan: #4fe3ff;
+  --amber: #ffb36b;
+  --glass: rgba(22, 15, 54, .46);
+  --glass-line: rgba(255, 255, 255, .17);
+  --warn: #ffc56b;
+  --danger: #ff7a8c;
+  --display: "Syne", "Figtree", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #0b0820; color: var(--text); font-size: 15px; line-height: 1.45; overflow: hidden;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+::selection { background: rgba(255, 95, 176, .45); }
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+
+/* ---------- Latar aurora ---------- */
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(120% 90% at 15% 0%, #2d1561 0%, #140d30 55%, #0a071d 100%); }
+.aurora i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .62; will-change: transform; }
+.aurora i:nth-child(1) { width: 46vmax; height: 46vmax; left: -12vmax; top: -16vmax; background: var(--pink); animation: drift1 21s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { width: 44vmax; height: 44vmax; right: -14vmax; bottom: -14vmax; background: var(--cyan); opacity: .5; animation: drift2 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { width: 38vmax; height: 38vmax; left: 32%; top: 22%; background: #7a5cff; animation: drift3 30s ease-in-out infinite alternate; }
+.aurora i:nth-child(4) { width: 22vmax; height: 22vmax; right: 18%; top: -6vmax; background: var(--amber); opacity: .34; animation: drift4 18s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(20vmax, 14vmax) scale(1.18); } }
+@keyframes drift2 { to { transform: translate(-22vmax, -12vmax) scale(1.1); } }
+@keyframes drift3 { to { transform: translate(-16vmax, 16vmax) scale(.86); } }
+@keyframes drift4 { to { transform: translate(-14vmax, 20vmax) scale(1.25); } }
+
+/* ---------- Panel kaca ---------- */
+.panel {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  background: linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.04)), var(--glass);
+  -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid var(--glass-line); border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(6, 2, 30, .5), inset 0 1px 0 rgba(255,255,255,.28);
+  animation: panelIn .7s cubic-bezier(.2,.8,.2,1) both;
+}
+.panel::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5; background: radial-gradient(420px circle at var(--mx, 30%) var(--my, 0%), rgba(255,255,255,.1), transparent 45%); }
+@keyframes panelIn { from { opacity: 0; transform: translateY(22px) scale(.975); } to { opacity: 1; transform: none; } }
+
+/* ---------- Kerangka aplikasi ---------- */
+.shell { position: relative; z-index: 1; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; padding: 14px; height: 100%; }
+.rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; }
+.rail .spacer { flex: 1; }
+.logo { display: inline-block; width: 38px; height: 24px; flex: none; mix-blend-mode: screen; animation: bob 3.2s ease-in-out infinite;
+  background: radial-gradient(circle at 34% 50%, var(--d1) 0 11px, transparent 12px), radial-gradient(circle at 66% 50%, var(--w1) 0 11px, transparent 12px); }
+.rail .logo { margin: 4px 0 14px; }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-6deg); } }
+.nav { position: relative; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 0 9px; border: 0; border-radius: 18px; background: none; color: var(--muted); font-size: 11.5px; font-weight: 700; transition: background-color .2s, color .2s, transform .2s; }
+.nav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.nav:hover { background: rgba(255,255,255,.1); color: #fff; transform: translateY(-2px); }
+.nav[aria-current="page"] { color: #fff; background: linear-gradient(135deg, rgba(255,95,176,.55), rgba(122,92,255,.55)); box-shadow: 0 10px 26px rgba(122,92,255,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+.nbadge { position: absolute; top: 5px; right: 10px; min-width: 19px; padding: 0 5px; border-radius: 999px; background: linear-gradient(135deg, var(--pink), var(--amber)); color: #2a0a1c; font-size: 11px; font-weight: 800; text-align: center; animation: badgePulse 1.8s ease-in-out infinite; }
+.pages { min-width: 0; min-height: 0; }
+.page { display: none; height: 100%; min-height: 0; }
+.shell[data-view="home"] #page-home, .shell[data-view="connect"] #page-connect, .shell[data-view="settings"] #page-settings { display: block; }
+.shell[data-view="chats"] #page-chats { display: grid; }
+.page.scroll { overflow-y: auto; padding: 32px 36px 40px; }
+.content { max-width: 980px; margin: 0 auto; }
+
+.eyebrow { margin: 0 0 6px; color: var(--cyan); font-weight: 700; letter-spacing: .02em; }
+.ph h2, .hero h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 800; font-size: clamp(28px, 4.4vw, 42px); line-height: 1.08; letter-spacing: -.02em; }
+.ph p, .hero p.lead { margin: 0 0 26px; color: var(--muted); max-width: 56ch; }
+.grad { background: linear-gradient(90deg, #ff8ad0, #9fb0ff, #6ff3ff, #ff8ad0); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 9s linear infinite; }
+@keyframes shimmer { to { background-position: 300% 0; } }
+.hero { margin-bottom: 26px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.grid { display: grid; gap: 16px; margin-bottom: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+.grid.stats { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.card { position: relative; background: linear-gradient(150deg, rgba(255,255,255,.1), rgba(255,255,255,.04)); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 20px; box-shadow: 0 10px 30px rgba(5,2,28,.25); transition: transform .25s, border-color .25s; }
+.grid > .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.28); }
+.card h3 { margin: 0 0 12px; font-size: 17px; font-weight: 700; }
+.stat .n { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; background: linear-gradient(135deg, #fff, #b9c3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat .l { margin-top: 6px; color: var(--muted); font-size: 13.5px; }
+.list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.conn-row { display: flex; align-items: center; gap: 12px; }
+.conn-row .grow { flex: 1; min-width: 0; font-weight: 700; }
+.mini { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.mini svg, .pico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mini[data-p="discord"], .pico[data-p="discord"] { background: linear-gradient(145deg, #8f99ff, #4d58e6); color: #fff; }
+.mini[data-p="whatsapp"], .pico[data-p="whatsapp"] { background: linear-gradient(145deg, #55f0b0, #14b574); color: #062a1a; }
+.recent { display: grid; gap: 4px; }
+.recent .item { grid-template-columns: 46px 1fr auto; }
+
+/* ---------- Status ---------- */
+.chip { --c: var(--muted); display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); font-size: 12.5px; color: var(--muted); }
+.chip[data-p="discord"] { --c: var(--d1); }
+.chip[data-p="whatsapp"] { --c: var(--w1); }
+.chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.chip[data-s="connected"] { color: #fff; border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.chip[data-s="connected"] .dot { background: var(--c); animation: ping 2.2s ease-out infinite; }
+.chip[data-s="connecting"] .dot { background: var(--warn); animation: blink 1s ease-in-out infinite; }
+.chip[data-s="error"] .dot { background: var(--danger); }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 var(--c); } 80%, 100% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* ---------- Tombol & form ---------- */
+.btn { display: inline-block; text-decoration: none; text-align: center; background: linear-gradient(120deg, #ff8ad0, #9fb0ff, #6ff3ff); color: #1a0d3a; border: 0; border-radius: 13px; padding: 11px 18px; font-weight: 700; transition: transform .2s, box-shadow .2s, opacity .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(122,92,255,.5); }
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn.ghost { background: rgba(255,255,255,.12); color: var(--text); border: 1px solid rgba(255,255,255,.2); }
+.btn.ghost:hover { background: rgba(255,255,255,.2); box-shadow: none; }
+.btn.danger { background: linear-gradient(120deg, #ff7a8c, #ff5fb0); color: #2a0612; }
+.link-btn { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 5px 8px; border-radius: 8px; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:hover { color: #fff; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.input, .field input { width: 100%; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); border-radius: 13px; padding: 11px 14px; transition: border-color .2s, box-shadow .2s; }
+.input:focus, .field input:focus, .search input:focus, .composer textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(79,227,255,.2); }
+.pw { position: relative; }
+.pw input { padding-right: 46px; }
+.eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--muted); display: grid; place-items: center; }
+.eye:hover { color: #fff; background: rgba(255,255,255,.12); }
+.eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.err { color: var(--danger); margin: -4px 0 12px; font-size: 13.5px; min-height: 1.2em; }
+.note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+.alert { margin: 0 0 14px; padding: 11px 14px; border-radius: 14px; background: rgba(255,122,140,.14); border: 1px solid rgba(255,122,140,.45); font-size: 14px; animation: pop .4s both; }
+
+/* Penyedia (kartu koneksi) */
+.prov header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.prov h3 { margin: 0 0 4px; font-size: 19px; }
+.pico { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; flex: none; }
+.pico svg { width: 26px; height: 26px; }
+.prov > p { margin: 0 0 14px; color: var(--muted); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 0 0 6px; }
+.facts div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+details.how { margin-top: 16px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; }
+details.how summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.steps { margin: 12px 0 14px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; color: var(--muted); }
+.steps li { counter-increment: s; position: relative; padding-left: 38px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #1a0d3a; background: linear-gradient(135deg, #ff8ad0, #6ff3ff); }
+.steps b { color: var(--text); }
+
+/* Pengaturan */
+.row-set { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+.row-set:last-of-type { border-bottom: 0; }
+.row-set .t { font-weight: 600; }
+.row-set .s { color: var(--muted); font-size: 13px; }
+.switch { position: relative; width: 50px; height: 30px; flex: none; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.12); transition: background .25s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.switch[aria-checked="true"] { background: linear-gradient(120deg, #ff8ad0, #7a5cff); border-color: transparent; }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+/* ---------- Halaman Percakapan ---------- */
+.page-chats { grid-template-columns: 340px minmax(0, 1fr); gap: 14px; }
+.side, .main { display: flex; flex-direction: column; }
+.side-head { display: flex; align-items: center; gap: 12px; padding: 18px 18px 4px; }
+.side-head h1 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+.status { display: flex; gap: 8px; padding: 8px 18px 12px; flex-wrap: wrap; }
+.tabs { position: relative; display: flex; gap: 2px; margin: 0 14px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.1); }
+.pill { position: absolute; top: 4px; left: 0; height: calc(100% - 8px); width: 0; border-radius: 10px; background: linear-gradient(135deg, rgba(255,95,176,.7), rgba(122,92,255,.7) 55%, rgba(79,227,255,.65)); box-shadow: 0 6px 20px rgba(122,92,255,.45); transition: transform .42s cubic-bezier(.34,1.56,.64,1), width .42s cubic-bezier(.34,1.56,.64,1); }
+.tab { position: relative; z-index: 1; flex: 1; background: none; border: 0; padding: 8px 6px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: 14px; transition: color .2s; }
+.tab[aria-selected="true"] { color: #fff; }
+.search { padding: 12px 14px 10px; }
+.search input { width: 100%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 10px 14px; transition: border-color .2s, box-shadow .2s; }
+.search input::placeholder, .composer textarea::placeholder, .field input::placeholder { color: var(--muted); }
+
+.list { flex: 1; overflow-y: auto; min-height: 0; padding: 2px 10px 14px; }
+.item { display: grid; grid-template-columns: 46px 1fr auto; gap: 13px; align-items: center; width: 100%; padding: 10px; margin-bottom: 2px; border: 0; background: none; text-align: left; border-radius: 16px; transition: background-color .2s, transform .2s, box-shadow .2s; }
+.item:hover { background: rgba(255,255,255,.1); transform: translateX(4px); }
+.item[aria-current="true"] { background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 8px 24px rgba(0,0,0,.18); }
+.list.animate .item { animation: itemIn .55s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes itemIn { from { opacity: 0; transform: translateX(-20px) scale(.95); } to { opacity: 1; transform: none; } }
+
+.avatar { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; flex: none; }
+[data-p="discord"] .avatar, .avatar[data-p="discord"] { --r1: var(--d1); --r2: var(--pink); --r3: var(--cyan); background: linear-gradient(145deg, #8f99ff, #4d58e6); color: #fff; }
+[data-p="whatsapp"] .avatar, .avatar[data-p="whatsapp"] { --r1: var(--w1); --r2: var(--cyan); --r3: var(--amber); background: linear-gradient(145deg, #55f0b0, #14b574); color: #062a1a; }
+.avatar::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; background: conic-gradient(from var(--a), var(--r1), var(--r2), var(--r3), var(--r1));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: spin 3.5s linear infinite paused; opacity: .75; }
+.item:hover .avatar::before, .item[aria-current="true"] .avatar::before, .main-head .avatar::before { animation-play-state: running; opacity: 1; }
+@keyframes spin { to { --a: 360deg; } }
+.item .meta { min-width: 0; }
+.item .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .preview { color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .side-info { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 12px; color: var(--muted); }
+.badge { min-width: 21px; padding: 1px 7px; border-radius: 999px; background: linear-gradient(135deg, var(--pink), var(--amber)); color: #2a0a1c; font-weight: 800; font-size: 12px; text-align: center; animation: badgePulse 1.8s ease-in-out infinite; }
+@keyframes badgePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,95,176,.55); } 50% { box-shadow: 0 0 0 7px rgba(255,95,176,0); } }
+.empty { padding: 30px 22px; color: var(--muted); text-align: center; }
+
+.main-head { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); }
+.main-head .avatar { width: 40px; height: 40px; font-size: 16px; }
+.main-head .titles { min-width: 0; }
+.main-head .title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.main-head .sub { font-size: 12.5px; color: var(--muted); }
+.back { display: none; background: none; border: 0; padding: 8px; border-radius: 12px; }
+.back:hover { background: rgba(255,255,255,.12); }
+
+.msgs { flex: 1; overflow-y: auto; min-height: 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 3px; }
+.day { align-self: center; margin: 14px 0 10px; font-size: 12.5px; color: var(--muted); background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); padding: 4px 14px; border-radius: 999px; }
+.row { display: flex; flex-direction: column; max-width: min(75%, 560px); align-self: flex-start; transform-origin: bottom left; }
+.row.self { align-self: flex-end; align-items: flex-end; transform-origin: bottom right; }
+.row.first { margin-top: 10px; }
+.row.pop { animation: pop .5s cubic-bezier(.2,1.2,.3,1) both; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(16px) scale(.82); } 60% { opacity: 1; transform: translateY(-2px) scale(1.03); } 100% { transform: none; } }
+.who { font-size: 12.5px; font-weight: 700; margin: 0 6px 3px; }
+[data-p="discord"] .who { color: #b4bbff; }
+[data-p="whatsapp"] .who { color: #7bf0b9; }
+.bubble { background: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.07)); border: 1px solid rgba(255,255,255,.15); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 18px 18px 18px 6px; padding: 8px 13px 7px; overflow-wrap: anywhere; white-space: pre-wrap; box-shadow: 0 6px 18px rgba(5,2,28,.22); }
+.row.self .bubble { border-radius: 18px 18px 6px 18px; border-color: rgba(255,255,255,.25); }
+.row.self .bubble[data-p="discord"] { background: linear-gradient(135deg, #5964f0, #3f49c9); box-shadow: 0 8px 24px rgba(89,100,240,.45); }
+.row.self .bubble[data-p="whatsapp"] { background: linear-gradient(135deg, #0d8559, #086646); box-shadow: 0 8px 24px rgba(18,163,107,.4); }
+.bubble a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.bubble img { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; margin: 2px 0 4px; cursor: zoom-in; transition: transform .25s; }
+.bubble img:hover { transform: scale(1.02); }
+.time { font-size: 11px; color: var(--muted); margin: 3px 6px 0; }
+.placeholder { margin: auto; max-width: 290px; text-align: center; color: var(--muted); }
+.orbs { position: relative; width: 120px; height: 84px; margin: 0 auto 18px; }
+.orbs i { position: absolute; top: 8px; width: 68px; height: 68px; border-radius: 50%; mix-blend-mode: screen; }
+.orbs i:first-child { left: 0; background: radial-gradient(circle at 35% 30%, #b4bbff, var(--d2)); animation: floatA 4.2s ease-in-out infinite; }
+.orbs i:last-child { right: 0; background: radial-gradient(circle at 35% 30%, #a3ffd6, var(--w2)); animation: floatB 4.8s ease-in-out infinite; }
+@keyframes floatA { 50% { transform: translate(8px, -12px); } }
+@keyframes floatB { 50% { transform: translate(-8px, 12px); } }
+
+.composer { padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); }
+.attach-preview { display: none; align-items: center; gap: 10px; margin-bottom: 10px; }
+.attach-preview.on { display: flex; animation: pop .4s both; }
+.attach-preview img { height: 58px; border-radius: 10px; border: 1px solid rgba(255,255,255,.25); }
+.compose-row { display: flex; align-items: flex-end; gap: 10px; }
+.icon-btn { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; flex: none; overflow: hidden; transition: transform .2s, background-color .2s, box-shadow .2s; }
+.icon-btn:hover { background: rgba(255,255,255,.18); transform: translateY(-2px) rotate(-4deg); }
+.icon-btn:active { transform: scale(.92); }
+.icon-btn.send { border: 0; color: #1a0d3a; background: linear-gradient(120deg, #ff8ad0, #9fb0ff, #6ff3ff); background-size: 220% 100%; box-shadow: 0 8px 24px rgba(122,92,255,.5); animation: shimmer2 6s ease-in-out infinite alternate; }
+.icon-btn.send:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 12px 30px rgba(255,95,176,.55); }
+@keyframes shimmer2 { to { background-position: 100% 0; } }
+.icon-btn.send.fly svg { animation: fly .65s cubic-bezier(.5,0,.3,1); }
+@keyframes fly { 0% { transform: none; opacity: 1; } 45% { transform: translate(22px, -22px) scale(.5); opacity: 0; } 46% { transform: translate(-22px, 22px) scale(.5); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.icon-btn:disabled { opacity: .45; cursor: not-allowed; animation: none; }
+.composer textarea { flex: 1; resize: none; max-height: 140px; min-height: 44px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.2); border-radius: 16px; padding: 11px 15px; line-height: 1.35; transition: border-color .2s, box-shadow .2s; }
+
+/* ---------- Layar masuk ---------- */
+.auth { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px; overflow-y: auto; }
+.authcard { width: min(420px, 100%); padding: 30px 28px; animation: pop .6s cubic-bezier(.2,1.1,.3,1) both; background: linear-gradient(150deg, rgba(255,255,255,.15), rgba(255,255,255,.05)), rgba(22,15,54,.6); -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); box-shadow: 0 30px 80px rgba(0,0,0,.5); border-radius: 28px; }
+.authcard .logo { width: 56px; height: 36px; margin-bottom: 14px; background: radial-gradient(circle at 34% 50%, var(--d1) 0 16px, transparent 17px), radial-gradient(circle at 66% 50%, var(--w1) 0 16px, transparent 17px); }
+.authcard h2 { margin: 0 0 6px; font-family: var(--display); font-weight: 800; font-size: 28px; letter-spacing: -.02em; }
+.authcard p { margin: 0 0 20px; color: var(--muted); }
+.authcard .btn { width: 100%; }
+
+/* ---------- Dialog, toast, status koneksi ---------- */
+dialog { background: linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.05)), rgba(22,15,54,.86); -webkit-backdrop-filter: blur(26px); backdrop-filter: blur(26px); color: var(--text); border: 1px solid var(--glass-line); border-radius: 24px; padding: 24px; max-width: 380px; width: calc(100% - 32px); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+dialog[open] { animation: pop .45s cubic-bezier(.2,1.2,.3,1) both; }
+dialog::backdrop { background: rgba(8, 5, 24, .7); }
+dialog h2 { margin: 0 0 8px; font-family: var(--display); font-size: 21px; }
+dialog p { margin: 0 0 6px; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0)); transform: translateX(-50%); background: rgba(90, 20, 50, .75); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--danger); padding: 11px 18px; border-radius: 14px; max-width: calc(100% - 32px); display: none; z-index: 40; }
+.toast.ok { background: rgba(10, 70, 55, .78); border-color: var(--w1); }
+.toast.on { display: block; animation: pop .4s both; }
+.offline-bar { position: fixed; top: calc(8px + env(safe-area-inset-top, 0)); left: 50%; transform: translateX(-50%); z-index: 35; padding: 6px 16px; border-radius: 999px; background: rgba(60, 40, 10, .85); border: 1px solid var(--warn); color: var(--warn); font-size: 13px; animation: blink 1.4s ease-in-out infinite; }
+
+/* ---------- Mode hemat ---------- */
+html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { animation: none !important; transition: none !important; }
+html[data-lite] .aurora i { filter: none; opacity: .3; }
+html[data-lite] .panel, html[data-lite] .bubble, html[data-lite] dialog, html[data-lite] .authcard { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(26, 18, 62, .92); }
+
+/* ---------- Ponsel ---------- */
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding: 8px; gap: 8px; }
+  .pages { order: 1; }
+  .rail { order: 2; flex-direction: row; justify-content: space-around; padding: 6px; border-radius: 22px; }
+  .rail .logo, .rail .spacer { display: none; }
+  .nav { flex: 1; width: auto; padding: 8px 2px 6px; }
+  .nbadge { right: calc(50% - 26px); }
+  .panel { border-radius: 22px; -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); }
+  .aurora i { filter: blur(48px); }
+  .page.scroll { padding: 22px 18px 28px; }
+  .page-chats { grid-template-columns: minmax(0, 1fr); }
+  #page-chats .main { display: none; }
+  .shell[data-chat="open"] #page-chats .side { display: none; }
+  .shell[data-chat="open"] #page-chats .main { display: flex; }
+  .shell[data-chat="open"][data-view="chats"] { grid-template-rows: minmax(0, 1fr); }
+  .shell[data-chat="open"][data-view="chats"] .rail { display: none; }
+  .back { display: grid; place-items: center; }
+  .row { max-width: 88%; }
+  .msgs { padding: 14px 12px; }
+  .toast { bottom: calc(86px + env(safe-area-inset-bottom, 0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="offline-bar" id="offline" hidden>Terputus dari server. Mencoba menyambung lagi…</div>
+
+<!-- Layar masuk / buat kata sandi -->
+<div class="auth" id="auth" hidden>
+  <form class="card authcard" id="authForm">
+    <span class="logo" aria-hidden="true"></span>
+    <h2 id="authTitle">Masuk</h2>
+    <p id="authSub"></p>
+    <div id="authFields">
+      <div class="field"><label for="authPw" id="authPwLabel">Kata sandi</label><input id="authPw" type="password" autocomplete="current-password" placeholder="Kata sandi"></div>
+      <div class="field" id="authPw2Wrap" hidden><label for="authPw2">Ulangi kata sandi</label><input id="authPw2" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi"></div>
+    </div>
+    <div class="err" id="authErr" role="alert"></div>
+    <button class="btn" type="submit" id="authBtn">Masuk</button>
+  </form>
+</div>
+
+<div class="shell" id="shell" data-view="home" data-chat="list" hidden>
+  <nav class="rail panel" aria-label="Menu utama">
+    <span class="logo" aria-hidden="true"></span>
+    <button class="nav" data-go="home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Beranda
+    </button>
+    <button class="nav" data-go="chats" aria-current="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/></svg>Chat
+      <span class="nbadge" id="navBadge" hidden></span>
+    </button>
+    <button class="nav" data-go="connect" aria-current="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>Koneksi
+    </button>
+    <span class="spacer"></span>
+    <button class="nav" data-go="settings" aria-current="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Atur
+    </button>
+  </nav>
+
+  <div class="pages">
+    <!-- Beranda -->
+    <section class="page scroll panel" id="page-home">
+      <div class="content">
+        <div class="hero">
+          <p class="eyebrow" id="greet">Halo</p>
+          <h2>Semua chat-mu di <span class="grad">satu tempat</span>.</h2>
+          <p class="lead">Baca dan balas WhatsApp serta Discord langsung dari sini, tanpa pindah-pindah aplikasi.</p>
+          <div class="hero-actions">
+            <button class="btn" data-go="chats" type="button">Buka percakapan</button>
+            <button class="btn ghost" data-go="connect" type="button">Atur koneksi</button>
+          </div>
+        </div>
+        <div class="grid stats">
+          <article class="card stat"><div class="n" id="stChats">0</div><div class="l">Percakapan</div></article>
+          <article class="card stat"><div class="n" id="stToday">0</div><div class="l">Pesan hari ini</div></article>
+          <article class="card stat"><div class="n" id="stUnread">0</div><div class="l">Belum dibaca</div></article>
+          <article class="card stat"><div class="n" id="stConn">0/2</div><div class="l">Koneksi aktif</div></article>
+        </div>
+        <div class="grid">
+          <article class="card"><h3>Koneksi</h3><ul class="list-plain" id="homeConn"></ul></article>
+          <article class="card"><h3>Percakapan terbaru</h3><div class="recent" id="homeRecent"></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Percakapan -->
+    <section class="page page-chats" id="page-chats">
+      <aside class="side panel">
+        <div class="side-head"><h1>Percakapan</h1></div>
+        <div class="status" id="status"></div>
+        <div class="tabs" role="tablist" id="tabs">
+          <span class="pill" id="pill" aria-hidden="true"></span>
+          <button class="tab" role="tab" data-tab="all" aria-selected="true">Semua</button>
+          <button class="tab" role="tab" data-tab="discord" aria-selected="false">Discord</button>
+          <button class="tab" role="tab" data-tab="whatsapp" aria-selected="false">WhatsApp</button>
+        </div>
+        <div class="search"><input id="search" type="search" placeholder="Cari chat" aria-label="Cari chat"></div>
+        <div class="list" id="list"></div>
+      </aside>
+      <main class="main panel">
+        <div class="main-head" id="head" hidden>
+          <button class="back" id="back" type="button" aria-label="Kembali ke daftar chat">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="avatar" id="headAvatar"></div>
+          <div class="titles"><div class="title" id="headTitle"></div><div class="sub" id="headSub"></div></div>
+        </div>
+        <div class="msgs" id="msgs"><div class="placeholder"><div class="orbs" aria-hidden="true"><i></i><i></i></div>Pilih chat di daftar untuk mulai membaca dan membalas.</div></div>
+        <form class="composer" id="composer" hidden>
+          <div class="attach-preview" id="attachPreview">
+            <img id="attachImg" alt="Gambar yang akan dikirim">
+            <button class="link-btn" type="button" id="attachRemove">Hapus gambar</button>
+          </div>
+          <div class="compose-row">
+            <input type="file" id="file" accept="image/*" hidden>
+            <button class="icon-btn" type="button" id="attachBtn" aria-label="Lampirkan gambar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 01-7.8-7.8l9-9a3.7 3.7 0 015.2 5.2l-9 9a1.8 1.8 0 01-2.6-2.6l8.2-8.2"/></svg>
+            </button>
+            <textarea id="text" rows="1" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea>
+            <button class="icon-btn send" type="submit" id="sendBtn" aria-label="Kirim pesan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+        </form>
+      </main>
+    </section>
+
+    <!-- Koneksi -->
+    <section class="page scroll panel" id="page-connect">
+      <div class="content">
+        <div class="ph">
+          <p class="eyebrow">Koneksi</p>
+          <h2>Hubungkan <span class="grad">akunmu</span></h2>
+          <p>Semua pengaturan dilakukan di halaman ini. Tidak perlu menyalin kode atau mengedit file.</p>
+        </div>
+        <div class="grid">
+          <article class="card prov" data-p="whatsapp">
+            <header>
+              <div class="pico" data-p="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/></svg></div>
+              <div><h3>WhatsApp</h3><span class="chip" id="waChip" data-p="whatsapp" data-s="connecting"><span class="dot"></span><span id="waChipText">Menyambung</span></span></div>
+            </header>
+            <p id="waDesc"></p>
+            <dl class="facts">
+              <div><dt>Nomor bot</dt><dd id="waAcc">-</dd></div>
+              <div><dt>Chat tersimpan</dt><dd id="waCount">0</dd></div>
+            </dl>
+            <p class="note">Tanpa scan QR. Chat Hub memakai koneksi bot utamamu, jadi cukup pastikan bot sedang berjalan.</p>
+          </article>
+
+          <article class="card prov" data-p="discord">
+            <header>
+              <div class="pico" data-p="discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 014 4v3a2 2 0 01-3.4 1.4L16 15H8l-1.6 1.4A2 2 0 013 15v-3a4 4 0 014-4z"/><circle cx="9" cy="11.5" r=".8"/><circle cx="15" cy="11.5" r=".8"/></svg></div>
+              <div><h3>Discord</h3><span class="chip" id="dcChip" data-p="discord" data-s="off"><span class="dot"></span><span id="dcChipText">Belum terhubung</span></span></div>
+            </header>
+            <p id="dcDesc"></p>
+            <div class="alert" id="dcAlert" role="alert" hidden></div>
+            <form id="dcForm">
+              <div class="field">
+                <label for="dcToken">Token bot Discord</label>
+                <div class="pw">
+                  <input id="dcToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel token di sini">
+                  <button class="eye" type="button" id="dcEye" aria-label="Tampilkan token">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button class="btn" type="submit" id="dcSubmit">Hubungkan Discord</button>
+              <button class="link-btn" type="button" id="dcForget" hidden>Hapus token tersimpan</button>
+            </form>
+            <div id="dcConnected" hidden>
+              <dl class="facts">
+                <div><dt>Bot</dt><dd id="dcAcc">-</dd></div>
+                <div><dt>Server</dt><dd id="dcGuilds">0</dd></div>
+                <div><dt>Channel</dt><dd id="dcChannels">0</dd></div>
+              </dl>
+              <div class="actions">
+                <a class="btn" id="dcInvite" href="#" target="_blank" rel="noopener noreferrer">Undang bot ke server</a>
+                <button class="btn ghost" type="button" id="dcDisconnect">Putuskan</button>
+              </div>
+            </div>
+            <details class="how">
+              <summary>Cara mendapatkan token</summary>
+              <ol class="steps">
+                <li>Buka Developer Portal, tekan <b>New Application</b>, lalu beri nama bebas.</li>
+                <li>Masuk ke menu <b>Bot</b>, tekan <b>Reset Token</b>, lalu salin token (hanya tampil sekali).</li>
+                <li>Di halaman yang sama, aktifkan <b>Message Content Intent</b> lalu simpan.</li>
+                <li>Tempel token di atas dan tekan Hubungkan. Setelah tersambung, tekan <b>Undang bot ke server</b>.</li>
+              </ol>
+              <a class="btn ghost" href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Buka Developer Portal</a>
+            </details>
+            <p class="note">Token disimpan di perangkat yang menjalankan bot dan tidak pernah dikirim balik ke browser. Jangan bagikan token ke siapa pun.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pengaturan -->
+    <section class="page scroll panel" id="page-settings">
+      <div class="content">
+        <div class="ph">
+          <p class="eyebrow">Pengaturan</p>
+          <h2>Atur <span class="grad">sesukamu</span></h2>
+          <p>Keamanan, suara, tampilan, dan data Chat Hub.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <h3>Keamanan</h3>
+            <form id="pwForm">
+              <div class="field"><label for="pwCur">Kata sandi saat ini</label><input id="pwCur" type="password" autocomplete="current-password"></div>
+              <div class="field"><label for="pwNew">Kata sandi baru (minimal 6 karakter)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+              <div class="field"><label for="pwNew2">Ulangi kata sandi baru</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+              <div class="err" id="pwErr" role="alert"></div>
+              <button class="btn" type="submit">Simpan kata sandi</button>
+            </form>
+            <p class="note" id="pwEnvNote" hidden>Saat ini memakai kata sandi dari file .env. Kata sandi baru di sini akan menggantikannya.</p>
+            <div class="actions"><button class="btn ghost" type="button" id="logoutBtn">Keluar dari perangkat ini</button></div>
+          </article>
+
+          <article class="card">
+            <h3>Preferensi</h3>
+            <div class="row-set"><div><div class="t">Suara pesan masuk</div><div class="s">Bunyi singkat saat ada pesan baru.</div></div><button class="switch" id="swSound" role="switch" aria-checked="true" aria-label="Suara pesan masuk"></button></div>
+            <div class="row-set"><div><div class="t">Mode hemat</div><div class="s">Matikan animasi dan efek blur agar lebih ringan.</div></div><button class="switch" id="swLite" role="switch" aria-checked="false" aria-label="Mode hemat"></button></div>
+            <div class="row-set"><div><div class="t">Notifikasi browser</div><div class="s" id="notifState">Munculkan pemberitahuan saat ada pesan baru.</div></div><button class="btn ghost" type="button" id="notifBtn">Aktifkan</button></div>
+          </article>
+
+          <article class="card">
+            <h3>Data</h3>
+            <p class="note" style="margin-top:0">Riwayat dan gambar tersimpan di folder <b>hub/data</b> pada perangkat yang menjalankan bot. Menghapusnya tidak memengaruhi chat asli di WhatsApp atau Discord.</p>
+            <div class="actions"><button class="btn danger" type="button" id="clearBtn">Hapus riwayat chat</button></div>
+          </article>
+
+          <article class="card">
+            <h3>Tentang</h3>
+            <p class="note" style="margin-top:0">Chat Hub 2.0. Satu tempat untuk membaca dan membalas WhatsApp dan Discord, berjalan di dalam bot-mu.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<dialog id="confirmDlg">
+  <h2 id="cfTitle"></h2>
+  <p id="cfText"></p>
+  <div class="actions"><button class="btn ghost" id="cfNo" type="button">Batal</button><button class="btn danger" id="cfYes" type="button">Ya</button></div>
+</dialog>
+<div class="toast" id="toast" role="alert"></div>
+
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+  const PLATFORM = { discord: 'Discord', whatsapp: 'WhatsApp' };
+  const STATE_LABEL = { off: 'Belum terhubung', connecting: 'Menyambung', connected: 'Tersambung', error: 'Gagal' };
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  const state = {
+    chats: new Map(), msgs: new Map(), active: null, unread: {}, status: {}, settings: {},
+    today: 0, tab: 'all', q: '', image: null, view: 'home',
+  };
+  try { state.unread = JSON.parse(lsGet('hub-unread') || '{}'); } catch (e) {}
+
+  /* ---------- Koneksi WebSocket ---------- */
+  let ws, retry = 0, online = false, triedToken = false, authMode = 'login';
+
+  function connect() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+    ws.onopen = () => {
+      retry = 0; setOnline(true);
+      const t = lsGet('hub-token');
+      triedToken = !!t;
+      if (t) send({ type: 'auth', token: t });
+    };
+    ws.onclose = () => {
+      setOnline(false); triedToken = false;
+      setTimeout(connect, Math.min(1000 * Math.pow(2, retry++), 15000));
+    };
+    ws.onmessage = (e) => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  }
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+  function setOnline(v) {
+    online = v;
+    $('#offline').hidden = v;
+    $('#sendBtn').disabled = !v;
+  }
+
+  function handle(d) {
+    switch (d.type) {
+      case 'auth_required':
+        if (triedToken) return; // menunggu hasil login memakai token tersimpan
+        showAuth(d.mode);
+        break;
+      case 'auth_failed':
+        triedToken = false;
+        if (d.reason === 'blocked') showAuth('blocked');
+        else if (d.reason === 'expired') { lsDel('hub-token'); showAuth('login', 'Sesi berakhir. Silakan masuk lagi.'); }
+        else showAuth('login', 'Kata sandi salah.');
+        break;
+      case 'session': lsSet('hub-token', d.token); break;
+      case 'init':
+        triedToken = false;
+        $('#auth').hidden = true; $('#shell').hidden = false;
+        state.chats = new Map(d.chats.map((c) => [c.id, c]));
+        state.status = d.status || {};
+        state.settings = d.settings || {};
+        state.today = (d.stats && d.stats.today) || 0;
+        state.msgs.clear();
+        renderAll(true);
+        if (state.active && state.chats.has(state.active)) send({ type: 'open', chatId: state.active });
+        else if (state.active) { state.active = null; $('#shell').dataset.chat = 'list'; }
+        break;
+      case 'history':
+        state.msgs.set(d.chatId, d.messages);
+        if (d.chatId === state.active) renderMsgs();
+        break;
+      case 'chat':
+        state.chats.set(d.chat.id, d.chat);
+        renderList(); renderHome(); updateConnect();
+        break;
+      case 'message': onMessage(d.chat, d.message); break;
+      case 'status':
+        state.status[d.platform] = d.status;
+        renderStatus(); updateConnect(); renderHome();
+        break;
+      case 'settings':
+        state.settings = d.settings || {};
+        updateConnect(); updateSettings();
+        break;
+      case 'ok': toast(d.message, 'ok'); break;
+      case 'error': toast(d.message); break;
+    }
+  }
+
+  function onMessage(chat, m) {
+    state.chats.set(chat.id, chat);
+    const list = state.msgs.get(chat.id);
+    if (list && !list.some((x) => x.id === m.id)) list.push(m);
+    if (m.ts >= startOfToday()) state.today++;
+    const watching = state.view === 'chats' && state.active === chat.id && !document.hidden;
+    if (state.active === chat.id) renderMsgs(true, m.id);
+    if (!m.self) {
+      beep();
+      if (!watching) {
+        state.unread[chat.id] = (state.unread[chat.id] || 0) + 1;
+        saveUnread();
+        notify(chat, m);
+      }
+    }
+    renderList(); renderHome(); updateTitle();
+  }
+  function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+
+  /* ---------- Layar masuk ---------- */
+  function showAuth(mode, msg) {
+    authMode = mode;
+    $('#shell').hidden = true; $('#auth').hidden = false;
+    const setup = mode === 'setup', blocked = mode === 'blocked';
+    $('#authTitle').textContent = setup ? 'Selamat datang di Chat Hub' : blocked ? 'Belum bisa dipakai dari sini' : 'Masuk ke Chat Hub';
+    $('#authSub').textContent = setup
+      ? 'Buat kata sandi untuk melindungi Chat Hub. Kamu hanya perlu melakukannya sekali.'
+      : blocked ? 'Kata sandi pertama hanya bisa dibuat dari HP atau komputer yang menjalankan bot. Buka alamat ini dari perangkat itu terlebih dahulu.'
+      : 'Masukkan kata sandimu untuk melanjutkan.';
+    $('#authFields').hidden = blocked;
+    $('#authBtn').hidden = blocked;
+    $('#authPw2Wrap').hidden = !setup;
+    $('#authPwLabel').textContent = setup ? 'Buat kata sandi (minimal 6 karakter)' : 'Kata sandi';
+    $('#authPw').autocomplete = setup ? 'new-password' : 'current-password';
+    $('#authBtn').textContent = setup ? 'Buat kata sandi dan mulai' : 'Masuk';
+    $('#authBtn').disabled = false;
+    $('#authErr').textContent = msg || '';
+    $('#authPw').value = ''; $('#authPw2').value = '';
+    if (!blocked) $('#authPw').focus();
+  }
+  $('#authForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pw = $('#authPw').value;
+    if (authMode === 'setup') {
+      if (pw.length < 6) { $('#authErr').textContent = 'Kata sandi minimal 6 karakter.'; return; }
+      if (pw !== $('#authPw2').value) { $('#authErr').textContent = 'Kedua kata sandi tidak sama.'; return; }
+      send({ type: 'setup', password: pw });
+    } else if (authMode === 'login') {
+      if (!pw) { $('#authErr').textContent = 'Isi kata sandi dulu.'; return; }
+      send({ type: 'auth', password: pw });
+    }
+    $('#authErr').textContent = '';
+  });
+
+  /* ---------- Navigasi ---------- */
+  function go(v) {
+    state.view = v;
+    $('#shell').dataset.view = v;
+    $$('.nav').forEach((n) => n.setAttribute('aria-current', n.dataset.go === v ? 'page' : 'false'));
+    lsSet('hub-view', v);
+    if (v === 'chats') {
+      if (state.active) { state.unread[state.active] = 0; saveUnread(); renderList(); updateTitle(); }
+      requestAnimationFrame(movePill);
+    }
+    if (v === 'home') renderHome();
+    if (v === 'settings') updateSettings();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (b) {
+      if (b.dataset.go === 'chats' && state.view === 'chats' && state.active) { $('#shell').dataset.chat = 'list'; state.active = null; renderList(); }
+      go(b.dataset.go);
+    }
+  });
+
+  /* ---------- Util tampilan ---------- */
+  function fmtTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts), now = new Date();
+    if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  }
+  function initial(name) { return (String(name || '?').replace(/^[^\p{L}\p{N}]+/u, '')[0] || '?').toUpperCase(); }
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function chatItem(c) {
+    const b = el('button', 'item'); b.type = 'button'; b.dataset.p = c.platform;
+    if (c.id === state.active && state.view === 'chats') b.setAttribute('aria-current', 'true');
+    const av = el('div', 'avatar', initial(c.name));
+    const meta = el('div', 'meta');
+    meta.append(el('div', 'name', c.name), el('div', 'preview', c.preview || PLATFORM[c.platform]));
+    const info = el('div', 'side-info'); info.append(el('span', null, fmtTime(c.lastTs)));
+    if (state.unread[c.id]) info.append(el('span', 'badge', state.unread[c.id] > 99 ? '99+' : String(state.unread[c.id])));
+    b.append(av, meta, info);
+    b.addEventListener('click', () => openChat(c.id));
+    return b;
+  }
+
+  /* ---------- Beranda ---------- */
+  function totalUnread() { return Object.values(state.unread).reduce((a, b) => a + b, 0); }
+  function connCount() { return ['discord', 'whatsapp'].filter((p) => (state.status[p] || {}).state === 'connected').length; }
+
+  function renderHome() {
+    const h = new Date().getHours();
+    $('#greet').textContent = (h < 4 ? 'Selamat malam' : h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam') + ', selamat datang kembali';
+    $('#stChats').textContent = state.chats.size;
+    $('#stToday').textContent = state.today;
+    $('#stUnread').textContent = totalUnread();
+    $('#stConn').textContent = connCount() + '/2';
+
+    const ul = $('#homeConn'); ul.textContent = '';
+    ['whatsapp', 'discord'].forEach((p) => {
+      const st = state.status[p] || { state: 'off' };
+      const li = el('li', 'conn-row');
+      const ico = el('div', 'mini'); ico.dataset.p = p;
+      ico.innerHTML = p === 'whatsapp'
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L3 21l1.9-5.4A8 8 0 1121 12z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 014 4v3a2 2 0 01-3.4 1.4L16 15H8l-1.6 1.4A2 2 0 013 15v-3a4 4 0 014-4z"/><circle cx="9" cy="11.5" r=".8"/><circle cx="15" cy="11.5" r=".8"/></svg>';
+      const chip = el('span', 'chip'); chip.dataset.p = p; chip.dataset.s = st.state;
+      chip.append(el('span', 'dot'), STATE_LABEL[st.state] || st.state);
+      const btn = el('button', 'link-btn', st.state === 'connected' ? 'Lihat' : 'Atur'); btn.type = 'button'; btn.dataset.go = 'connect';
+      li.append(ico, el('div', 'grow', PLATFORM[p]), chip, btn);
+      ul.append(li);
+    });
+
+    const box = $('#homeRecent'); box.textContent = '';
+    const recent = Array.from(state.chats.values()).filter((c) => c.lastTs).sort((a, b) => b.lastTs - a.lastTs).slice(0, 5);
+    if (!recent.length) box.append(el('div', 'empty', 'Belum ada percakapan. Pesan yang masuk akan muncul di sini.'));
+    recent.forEach((c) => box.append(chatItem(c)));
+  }
+
+  /* ---------- Koneksi ---------- */
+  function setChip(id, p, s) {
+    const chip = $(id); chip.dataset.s = s;
+    $(id + 'Text').textContent = STATE_LABEL[s] || s;
+  }
+  function updateConnect() {
+    const wa = state.status.whatsapp || { state: 'connecting' };
+    const dc = state.status.discord || { state: 'off' };
+    const sset = state.settings || {};
+
+    setChip('#waChip', 'whatsapp', wa.state);
+    $('#waDesc').textContent = wa.state === 'connected'
+      ? 'Tersambung. Pesan WhatsApp masuk dan keluar tampil di menu Chat.'
+      : 'Menunggu bot WhatsApp tersambung. Pastikan bot sedang berjalan.';
+    $('#waAcc').textContent = wa.account ? '+' + wa.account : '-';
+    $('#waCount').textContent = Array.from(state.chats.values()).filter((c) => c.platform === 'whatsapp').length;
+
+    setChip('#dcChip', 'discord', dc.state);
+    const saved = !!(sset.discordSaved || sset.discordFromEnv);
+    $('#dcDesc').textContent = dc.state === 'connected' ? 'Tersambung. Channel yang bisa dilihat bot muncul di menu Chat.'
+      : dc.state === 'connecting' ? 'Menyambung ke Discord…'
+      : 'Masukkan token bot-mu untuk membaca dan membalas chat Discord dari sini.';
+    const alert = $('#dcAlert');
+    alert.hidden = !(dc.state === 'error' && dc.note);
+    alert.textContent = dc.note || '';
+    $('#dcForm').hidden = dc.state === 'connected' || dc.state === 'connecting';
+    $('#dcConnected').hidden = dc.state !== 'connected';
+    $('#dcSubmit').textContent = saved ? 'Coba hubungkan lagi' : 'Hubungkan Discord';
+    $('#dcToken').placeholder = saved ? 'Token tersimpan (…' + (sset.discordTail || '') + ')' : 'Tempel token di sini';
+    $('#dcForget').hidden = !(sset.discordSaved && dc.state === 'error');
+    $('#dcAcc').textContent = dc.account || '-';
+    $('#dcGuilds').textContent = dc.guilds != null ? dc.guilds : 0;
+    $('#dcChannels').textContent = dc.channels != null ? dc.channels : 0;
+    if (dc.invite) $('#dcInvite').href = dc.invite;
+  }
+  $('#dcForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const token = $('#dcToken').value.trim();
+    const sset = state.settings || {};
+    if (token) { send({ type: 'discord_connect', token }); $('#dcToken').value = ''; }
+    else if (sset.discordSaved || sset.discordFromEnv) send({ type: 'discord_retry' });
+    else toast('Tempel token bot Discord dulu.');
+  });
+  $('#dcEye').addEventListener('click', () => {
+    const i = $('#dcToken'); i.type = i.type === 'password' ? 'text' : 'password';
+  });
+  async function disconnectDiscord() {
+    const yes = await confirmDialog('Putuskan Discord?', 'Token akan dihapus dari perangkat ini. Kamu bisa menghubungkannya lagi kapan saja.', 'Putuskan');
+    if (yes) send({ type: 'discord_disconnect' });
+  }
+  $('#dcDisconnect').addEventListener('click', disconnectDiscord);
+  $('#dcForget').addEventListener('click', disconnectDiscord);
+
+  /* ---------- Pengaturan ---------- */
+  function setSwitch(id, on) { $(id).setAttribute('aria-checked', String(on)); }
+  function updateSettings() {
+    $('#pwEnvNote').hidden = !(state.settings && state.settings.passwordFromEnv);
+    const n = $('#notifBtn'), s = $('#notifState');
+    if (!('Notification' in window)) { n.hidden = true; s.textContent = 'Browser ini tidak mendukung notifikasi.'; }
+    else if (Notification.permission === 'granted') { n.hidden = true; s.textContent = 'Aktif.'; }
+    else if (Notification.permission === 'denied') { n.hidden = true; s.textContent = 'Diblokir di pengaturan browser.'; }
+    else { n.hidden = false; s.textContent = 'Munculkan pemberitahuan saat ada pesan baru.'; }
+  }
+  $('#notifBtn').addEventListener('click', async () => { await Notification.requestPermission(); updateSettings(); });
+
+  let audio = null, soundOn = lsGet('hub-sound') !== 'off';
+  function beep() {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(880, t);
+      o.frequency.exponentialRampToValueAtTime(1320, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); g.connect(audio.destination);
+      o.start(t); o.stop(t + 0.26);
+    } catch (e) {}
+  }
+  setSwitch('#swSound', soundOn);
+  $('#swSound').addEventListener('click', () => {
+    soundOn = !soundOn; lsSet('hub-sound', soundOn ? 'on' : 'off'); setSwitch('#swSound', soundOn); beep();
+  });
+  let lite = lsGet('hub-lite') === '1';
+  function applyLite() { document.documentElement.toggleAttribute('data-lite', lite); setSwitch('#swLite', lite); }
+  applyLite();
+  $('#swLite').addEventListener('click', () => { lite = !lite; lsSet('hub-lite', lite ? '1' : '0'); applyLite(); });
+
+  $('#pwForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const cur = $('#pwCur').value, nw = $('#pwNew').value, nw2 = $('#pwNew2').value, err = $('#pwErr');
+    if (nw.length < 6) { err.textContent = 'Kata sandi baru minimal 6 karakter.'; return; }
+    if (nw !== nw2) { err.textContent = 'Kedua kata sandi baru tidak sama.'; return; }
+    err.textContent = '';
+    send({ type: 'set_password', current: cur, next: nw });
+    $('#pwCur').value = ''; $('#pwNew').value = ''; $('#pwNew2').value = '';
+  });
+  $('#logoutBtn').addEventListener('click', () => {
+    send({ type: 'logout' });
+    lsDel('hub-token');
+  });
+  $('#clearBtn').addEventListener('click', async () => {
+    const yes = await confirmDialog('Hapus semua riwayat chat?', 'Pesan dan gambar yang tersimpan di Chat Hub akan dihapus. Chat di WhatsApp dan Discord sendiri tidak terpengaruh.', 'Hapus');
+    if (!yes) return;
+    state.unread = {}; saveUnread(); state.msgs.clear(); state.today = 0;
+    send({ type: 'clear_history' });
+  });
+
+  function confirmDialog(title, text, okLabel) {
+    return new Promise((resolve) => {
+      const d = $('#confirmDlg');
+      $('#cfTitle').textContent = title; $('#cfText').textContent = text; $('#cfYes').textContent = okLabel || 'Ya';
+      const done = (v) => { d.close(); resolve(v); };
+      $('#cfYes').onclick = () => done(true);
+      $('#cfNo').onclick = () => done(false);
+      d.addEventListener('cancel', () => resolve(false), { once: true });
+      d.showModal();
+    });
+  }
+
+  /* ---------- Status & daftar chat ---------- */
+  function renderStatus() {
+    const box = $('#status'); box.textContent = '';
+    ['whatsapp', 'discord'].forEach((p) => {
+      const st = state.status[p] || { state: 'off' };
+      const chip = el('span', 'chip'); chip.dataset.p = p; chip.dataset.s = st.state;
+      chip.append(el('span', 'dot'), st.state === 'connected' ? PLATFORM[p] : PLATFORM[p] + ': ' + (STATE_LABEL[st.state] || st.state));
+      chip.title = STATE_LABEL[st.state] || st.state;
+      box.append(chip);
+    });
+  }
+
+  function renderList(animate) {
+    const box = $('#list');
+    const q = state.q.trim().toLowerCase();
+    const items = Array.from(state.chats.values())
+      .filter((c) => (state.tab === 'all' || c.platform === state.tab) && (!q || c.name.toLowerCase().includes(q)))
+      .sort((a, b) => b.lastTs - a.lastTs);
+    box.textContent = '';
+    box.classList.toggle('animate', !!animate);
+    if (!items.length) {
+      box.append(el('div', 'empty', state.chats.size
+        ? 'Tidak ada chat yang cocok.'
+        : 'Belum ada chat. Hubungkan Discord di menu Koneksi, dan chat WhatsApp akan muncul saat ada pesan masuk.'));
+      return;
+    }
+    items.forEach((c, idx) => {
+      const b = chatItem(c);
+      b.style.setProperty('--i', Math.min(idx, 14));
+      box.append(b);
+    });
+  }
+  $('#tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    state.tab = t.dataset.tab;
+    $$('.tab').forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    movePill(); renderList(true);
+  });
+  $('#search').addEventListener('input', (e) => { state.q = e.target.value; renderList(); });
+  function movePill() {
+    const t = document.querySelector('.tab[aria-selected="true"]'), p = $('#pill');
+    if (!t || !p || !t.offsetWidth) return;
+    p.style.width = t.offsetWidth + 'px';
+    p.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+  }
+  window.addEventListener('resize', movePill);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+
+  /* ---------- Jendela chat ---------- */
+  function openChat(id) {
+    const c = state.chats.get(id); if (!c) return;
+    state.active = id;
+    state.unread[id] = 0; saveUnread();
+    $('#shell').dataset.chat = 'open';
+    go('chats');
+    $('#head').hidden = false; $('#composer').hidden = false;
+    const av = $('#headAvatar'); av.dataset.p = c.platform; av.textContent = initial(c.name);
+    $('#headTitle').textContent = c.name;
+    $('#headSub').textContent = PLATFORM[c.platform];
+    $('#msgs').dataset.ready = '';
+    if (state.msgs.has(id)) renderMsgs(); else $('#msgs').textContent = '';
+    send({ type: 'open', chatId: id });
+    renderList(); updateTitle();
+    if (!matchMedia('(pointer: coarse)').matches) $('#text').focus();
+  }
+  $('#back').addEventListener('click', () => {
+    state.active = null;
+    $('#shell').dataset.chat = 'list';
+    renderList(); movePill();
+  });
+
+  function dayLabel(ts) {
+    const d = new Date(ts), now = new Date(), y = new Date(); y.setDate(now.getDate() - 1);
+    if (d.toDateString() === now.toDateString()) return 'Hari ini';
+    if (d.toDateString() === y.toDateString()) return 'Kemarin';
+    return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function linkify(node, text) {
+    text.split(/(https?:\/\/[^\s<]+)/g).forEach((part, i) => {
+      if (i % 2) {
+        const a = document.createElement('a');
+        a.href = part; a.textContent = part; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        node.append(a);
+      } else if (part) node.append(part);
+    });
+  }
+
+  function renderMsgs(stickToBottom, newId) {
+    const box = $('#msgs');
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    const list = state.msgs.get(state.active) || [];
+    box.textContent = '';
+    if (!list.length) {
+      box.append(el('div', 'placeholder', 'Belum ada pesan di chat ini. Kirim yang pertama.'));
+      return;
+    }
+    let lastDay = '', lastFrom = null;
+    for (const m of list) {
+      const day = new Date(m.ts).toDateString();
+      if (day !== lastDay) { box.append(el('div', 'day', dayLabel(m.ts))); lastDay = day; lastFrom = null; }
+      const key = m.self ? '\u0000self' : m.from;
+      const first = lastFrom !== key; lastFrom = key;
+      const row = el('div', 'row' + (m.self ? ' self' : '') + (first ? ' first' : ''));
+      row.dataset.p = m.platform;
+      if (newId && m.id === newId) row.classList.add('pop');
+      if (first && !m.self && m.from) row.append(el('div', 'who', m.from));
+      const bub = el('div', 'bubble'); bub.dataset.p = m.platform;
+      if (m.image) {
+        const img = document.createElement('img');
+        img.src = m.image; img.alt = 'Gambar dari ' + (m.from || 'chat'); img.loading = 'lazy';
+        img.addEventListener('click', () => window.open(m.image, '_blank', 'noopener'));
+        img.addEventListener('load', () => { if (nearBottom || stickToBottom) box.scrollTop = box.scrollHeight; });
+        bub.append(img);
+      }
+      if (m.text) linkify(bub, m.text);
+      row.append(bub, el('div', 'time', new Date(m.ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })));
+      box.append(row);
+    }
+    if (nearBottom || stickToBottom || !box.dataset.ready) box.scrollTop = box.scrollHeight;
+    box.dataset.ready = '1';
+  }
+
+  /* ---------- Kirim pesan ---------- */
+  const ta = $('#text');
+  function autoGrow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; }
+  ta.addEventListener('input', autoGrow);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer: coarse)').matches) {
+      e.preventDefault(); $('#composer').requestSubmit();
+    }
+  });
+  $('#composer').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!state.active || !online) return;
+    const text = ta.value.trim();
+    if (!text && !state.image) return;
+    send({ type: 'send', chatId: state.active, text, image: state.image ? { mime: state.image.mime, data: state.image.data } : null });
+    ta.value = ''; autoGrow(); clearImage();
+    const sb = $('#sendBtn'); sb.classList.remove('fly'); void sb.offsetWidth; sb.classList.add('fly');
+  });
+  $('#attachBtn').addEventListener('click', () => $('#file').click());
+  $('#attachRemove').addEventListener('click', clearImage);
+  $('#file').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.85));
+      const data = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(',')[1]);
+        r.onerror = () => rej(new Error('Gagal membaca gambar'));
+        r.readAsDataURL(blob);
+      });
+      clearImage();
+      state.image = { mime: 'image/jpeg', data, url: URL.createObjectURL(blob) };
+      $('#attachImg').src = state.image.url;
+      $('#attachPreview').classList.add('on');
+    } catch (err) { toast('Gambar tidak bisa dibuka. Coba file lain.'); }
+  });
+  function clearImage() {
+    if (state.image) URL.revokeObjectURL(state.image.url);
+    state.image = null;
+    $('#attachPreview').classList.remove('on');
+  }
+
+  /* ---------- Notifikasi, judul, toast ---------- */
+  function updateTitle() {
+    const n = totalUnread();
+    document.title = (n ? '(' + n + ') ' : '') + 'Chat Hub';
+    const b = $('#navBadge'); b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
+  }
+  function saveUnread() { lsSet('hub-unread', JSON.stringify(state.unread)); }
+  function notify(chat, m) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const body = (m.from ? m.from + ': ' : '') + (m.text || '[gambar]');
+    try {
+      const n = new Notification(chat.name, { body: body.slice(0, 140), tag: chat.id });
+      n.onclick = () => { window.focus(); openChat(chat.id); n.close(); };
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.active && state.view === 'chats') { state.unread[state.active] = 0; saveUnread(); renderList(); updateTitle(); }
+  });
+  let toastTimer;
+  function toast(msg, kind) {
+    const t = $('#toast'); t.textContent = msg; t.className = 'toast on' + (kind === 'ok' ? ' ok' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 4500);
+  }
+
+  /* ---------- Efek cahaya kursor ---------- */
+  $$('.panel').forEach((p) => {
+    p.addEventListener('pointermove', (e) => {
+      const r = p.getBoundingClientRect();
+      p.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  function renderAll(animate) {
+    renderStatus(); renderList(animate); renderHome(); updateConnect(); updateSettings(); updateTitle();
+    go(state.view);
+  }
+
+  state.view = lsGet('hub-view') || 'home';
+  if (!['home', 'chats', 'connect', 'settings'].includes(state.view)) state.view = 'home';
+  if (state.view === 'chats') state.view = 'home'; // tidak ada chat yang terbuka saat baru dimuat
+  connect();
+})();
+</script>
+</body>
+</html>

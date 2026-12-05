@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LlamaBot — Web Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#090d16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">
+          🤖
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">Bot Web Manager</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Direct Real-Time Controller</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="connection-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="status-text">Terputus</span>
+        </div>
+        <span id="latency-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+          -- ms
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Connection Bar -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-lg">
+      <div class="flex flex-col lg:flex-row gap-4 items-end">
+        <div class="w-full lg:flex-1">
+          <label for="server-url" class="block text-xs font-medium text-slate-400 mb-1.5">Alamat Server / API Bot</label>
+          <input id="server-url" type="text" value="http://localhost:3002" placeholder="http://localhost:3002"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="w-full lg:w-64">
+          <label for="auth-token" class="block text-xs font-medium text-slate-400 mb-1.5">Authorization / Password (Opsional)</label>
+          <input id="auth-token" type="password" placeholder="Kosongkan jika tidak ada"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="w-full lg:w-40">
+          <label for="poll-interval" class="block text-xs font-medium text-slate-400 mb-1.5">Auto-Refresh</label>
+          <select id="poll-interval" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="0">Manual</option>
+            <option value="3000" selected>Tiap 3 detik</option>
+            <option value="5000">Tiap 5 detik</option>
+            <option value="10000">Tiap 10 detik</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 w-full lg:w-auto">
+          <button id="btn-connect" onclick="toggleConnection()"
+            class="flex-1 lg:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+            Sambungkan
+          </button>
+          <button onclick="pingServer()" title="Cek Sekarang"
+            class="px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+            ↻
+          </button>
+        </div>
+      </div>
+
+      <!-- CORS / Mixed Content Warning Banner -->
+      <div id="cors-warning" class="hidden mt-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed">
+        <strong>Gagal Terhubung ke Server Bot:</strong> Browser memblokir koneksi atau server belum aktif. Pastikan:
+        <ul class="list-disc ml-5 mt-1 space-y-0.5 text-amber-300/90">
+          <li>Bot di Termux sedang berjalan (<code>npm start</code>).</li>
+          <li>Buka file <code>bot-manager.html</code> langsung dari penyimpanan lokal (<code>file://</code>) atau lewat server lokal agar tidak terblokir kebijakan keamanan HTTPS browser.</li>
+          <li>Server bot mengizinkan header <code>Access-Control-Allow-Origin: *</code> (CORS).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Status Overview Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Status HTTP Server</p>
+        <p id="stat-http" class="text-xl font-bold text-white mt-1 font-mono">-</p>
+        <p id="stat-endpoint" class="text-xs text-slate-500 mt-1 truncate">Belum terhubung</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Identitas / Status Bot</p>
+        <p id="stat-bot-name" class="text-xl font-bold text-emerald-400 mt-1 truncate">-</p>
+        <p id="stat-bot-number" class="text-xs text-slate-500 mt-1 font-mono">-</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Uptime / Waktu Aktif</p>
+        <p id="stat-uptime" class="text-xl font-bold text-white mt-1 font-mono">-</p>
+        <p class="text-xs text-slate-500 mt-1">Data langsung dari server</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Terakhir Diperbarui</p>
+        <p id="stat-last-sync" class="text-xl font-bold text-white mt-1 font-mono">-</p>
+        <p id="stat-req-count" class="text-xs text-slate-500 mt-1">0 permintaan berhasil</p>
+      </div>
+    </section>
+
+    <!-- Main Control & Raw Inspector Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column: Quick Actions & Message Sender -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Quick Endpoint Actions -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Kontrol Cepat API</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="sendQuickRequest('GET', '/status')"
+              class="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-left flex items-center justify-between transition cursor-pointer">
+              <span>Cek /status</span>
+              <span class="text-emerald-400 font-mono">GET</span>
+            </button>
+            <button onclick="sendQuickRequest('GET', '/')"
+              class="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-left flex items-center justify-between transition cursor-pointer">
+              <span>Cek Root /</span>
+              <span class="text-emerald-400 font-mono">GET</span>
+            </button>
+            <button onclick="sendQuickRequest('POST', '/restart')"
+              class="px-3 py-2.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-medium text-left flex items-center justify-between transition cursor-pointer">
+              <span>Restart Bot</span>
+              <span class="font-mono">POST</span>
+            </button>
+            <button onclick="clearLogs()"
+              class="px-3 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium text-left flex items-center justify-between transition cursor-pointer">
+              <span>Bersihkan Log UI</span>
+              <span class="font-mono">CLR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Direct Send Message -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Kirim Pesan WhatsApp</h2>
+            <span class="text-[11px] font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">POST /send-message</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nomor Tujuan (format 628xxx)</label>
+              <input id="msg-number" type="text" placeholder="6281234567890"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Isi Pesan</label>
+              <textarea id="msg-text" rows="3" placeholder="Ketik pesan yang ingin dikirim lewat bot..."
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <button onclick="sendWhatsAppMessage()"
+              class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition cursor-pointer">
+              Kirim Pesan Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom API Tester -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Custom Endpoint Tester</h2>
+          <div class="flex gap-2">
+            <select id="custom-method" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-emerald-400 focus:outline-none">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+            <input id="custom-path" type="text" value="/status" placeholder="/endpoint"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="sendCustomRequest()"
+              class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition cursor-pointer">
+              Kirim
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">JSON Body (untuk POST/PUT)</label>
+            <textarea id="custom-body" rows="2" placeholder='{"key": "value"}'
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Raw Server Response & Live Activity Log -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Raw Server Response -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Respons Mentah Server (Raw Output)</h2>
+            <span id="raw-content-type" class="text-xs font-mono text-slate-400">-</span>
+          </div>
+          <pre id="raw-response" class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-72 min-h-[180px] whitespace-pre-wrap">Menunggu koneksi ke server bot...</pre>
+        </div>
+
+        <!-- Live Request Log -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-white uppercase tracking-wider">Log Komunikasi Real-Time</h2>
+            <span class="text-xs text-slate-400">Menampilkan 50 aktivitas terakhir</span>
+          </div>
+          <div id="activity-log" class="bg-slate-950 border border-slate-800 rounded-lg p-3.5 text-xs font-mono space-y-1.5 max-h-72 min-h-[200px] overflow-y-auto">
+            <div class="text-slate-500">[Sistem] Siap menghubungkan ke server bot...</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let isConnected = false;
+    let pollTimer = null;
+    let successCount = 0;
+
+    function getBaseUrl() {
+      return document.getElementById('server-url').value.trim().replace(/\/$/, '');
+    }
+
+    function getHeaders(hasJsonBody = false) {
+      const headers = {};
+      const token = document.getElementById('auth-token').value.trim();
+      if (token) {
+        headers['Authorization'] = token;
+      }
+      if (hasJsonBody) {
+        headers['Content-Type'] = 'application/json';
+      }
+      return headers;
+    }
+
+    function addLog(message, type = 'info') {
+      const logBox = document.getElementById('activity-log');
+      const time = new Date().toLocaleTimeString('id-ID');
+      const colors = {
+        info: 'text-slate-300',
+        success: 'text-emerald-400',
+        error: 'text-rose-400',
+        warn: 'text-amber-400'
+      };
+      const entry = document.createElement('div');
+      entry.className = colors[type] || colors.info;
+      entry.textContent = `[${time}] ${message}`;
+      logBox.prepend(entry);
+
+      while (logBox.children.length > 50) {
+        logBox.removeChild(logBox.lastChild);
+      }
+    }
+
+    function clearLogs() {
+      document.getElementById('activity-log').innerHTML = '';
+      addLog('Log UI dibersihkan.', 'info');
+    }
+
+    function setConnectionUI(online, latency = null) {
+      const badge = document.getElementById('connection-badge');
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      const latBadge = document.getElementById('latency-badge');
+      const corsWarn = document.getElementById('cors-warning');
+
+      if (online) {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Terhubung';
+        if (latency !== null) latBadge.textContent = `${latency} ms`;
+        corsWarn.classList.add('hidden');
+      } else {
+        badge.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        text.textContent = 'Terputus';
+        latBadge.textContent = '-- ms';
+      }
+    }
+
+    function toggleConnection() {
+      const btn = document.getElementById('btn-connect');
+      if (isConnected) {
+        isConnected = false;
+        clearInterval(pollTimer);
+        pollTimer = null;
+        btn.textContent = 'Sambungkan';
+        btn.className = 'flex-1 lg:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer';
+        setConnectionUI(false);
+        addLog('Koneksi polling dihentikan oleh pengguna.', 'warn');
+      } else {
+        isConnected = true;
+        btn.textContent = 'Putuskan';
+        btn.className = 'flex-1 lg:flex-none px-5 py-2 rounded-lg text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer';
+        addLog(`Menghubungkan ke ${getBaseUrl()}...`, 'info');
+        pingServer();
+        setupPolling();
+      }
+    }
+
+    function setupPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      const interval = parseInt(document.getElementById('poll-interval').value, 10);
+      if (isConnected && interval > 0) {
+        pollTimer = setInterval(pingServer, interval);
+      }
+    }
+
+    document.getElementById('poll-interval').addEventListener('change', setupPolling);
+
+    async function pingServer() {
+      const baseUrl = getBaseUrl();
+      if (!baseUrl) return;
+
+      const start = performance.now();
+      let targetUrl = `${baseUrl}/status`;
+
+      try {
+        let res = await fetch(targetUrl, {
+          method: 'GET',
+          headers: getHeaders(false)
+        });
+
+        // Jika /status 404, coba root /
+        if (res.status === 404) {
+          targetUrl = `${baseUrl}/`;
+          res = await fetch(targetUrl, {
+            method: 'GET',
+            headers: getHeaders(false)
+          });
+        }
+
+        const latency = Math.round(performance.now() - start);
+        const contentType = res.headers.get('content-type') || 'text/plain';
+        const rawText = await res.text();
+
+        successCount++;
+        setConnectionUI(true, latency);
+        document.getElementById('stat-http').textContent = `${res.status} ${res.statusText || 'OK'}`;
+        document.getElementById('stat-endpoint').textContent = targetUrl;
+        document.getElementById('stat-last-sync').textContent = new Date().toLocaleTimeString('id-ID');
+        document.getElementById('stat-req-count').textContent = `${successCount} permintaan berhasil`;
+        document.getElementById('raw-content-type').textContent = contentType;
+
+        try {
+          const json = JSON.parse(rawText);
+          document.getElementById('raw-response').textContent = JSON.stringify(json, null, 2);
+          document.getElementById('stat-bot-name').textContent = json.bot || json.name || json.status || 'Server Aktif';
+          document.getElementById('stat-bot-number').textContent = json.number || json.user || 'JSON Response';
+          document.getElementById('stat-uptime').textContent = json.uptime || 'Online';
+        } catch {
+          document.getElementById('raw-response').textContent = rawText.slice(0, 3000);
+          document.getElementById('stat-bot-name').textContent = 'Web / Chat Hub Aktif';
+          document.getElementById('stat-bot-number').textContent = 'HTML / Text Response';
+          document.getElementById('stat-uptime').textContent = 'Online';
+        }
+
+        addLog(`GET ${targetUrl} -> ${res.status} (${latency}ms)`, 'success');
+      } catch (err) {
+        setConnectionUI(false);
+        document.getElementById('stat-http').textContent = 'ERR_FAILED';
+        document.getElementById('cors-warning').classList.remove('hidden');
+        addLog(`Gagal menghubungi ${targetUrl}: ${err.message}`, 'error');
+      }
+    }
+
+    async function sendQuickRequest(method, path) {
+      const baseUrl = getBaseUrl();
+      const url = `${baseUrl}${path}`;
+      const start = performance.now();
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: getHeaders(false)
+        });
+        const latency = Math.round(performance.now() - start);
+        const text = await res.text();
+        document.getElementById('raw-response').textContent = text;
+        addLog(`${method} ${path} -> ${res.status} (${latency}ms)`, res.ok ? 'success' : 'warn');
+      } catch (err) {
+        addLog(`${method} ${path} gagal: ${err.message}`, 'error');
+      }
+    }
+
+    async function sendWhatsAppMessage() {
+      const number = document.getElementById('msg-number').value.trim();
+      const message = document.getElementById('msg-text').value.trim();
+      if (!number || !message) {
+        addLog('Nomor tujuan dan isi pesan wajib diisi.', 'warn');
+        return;
+      }
+
+      const url = `${getBaseUrl()}/send-message`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: getHeaders(true),
+          body: JSON.stringify({ number, message })
+        });
+        const text = await res.text();
+        document.getElementById('raw-response').textContent = text;
+        addLog(`POST /send-message ke ${number} -> ${res.status}`, res.ok ? 'success' : 'error');
+      } catch (err) {
+        addLog(`Gagal mengirim pesan: ${err.message}`, 'error');
+      }
+    }
+
+    async function sendCustomRequest() {
+      const method = document.getElementById('custom-method').value;
+      const path = document.getElementById('custom-path').value.trim() || '/';
+      const bodyRaw = document.getElementById('custom-body').value.trim();
+      const url = `${getBaseUrl()}${path.startsWith('/') ? path : '/' + path}`;
+
+      const options = {
+        method,
+        headers: getHeaders(method !== 'GET' && method !== 'DELETE')
+      };
+
+      if (bodyRaw && method !== 'GET' && method !== 'DELETE') {
+        options.body = bodyRaw;
+      }
+
+      try {
+        const res = await fetch(url, options);
+        const text = await res.text();
+        document.getElementById('raw-response').textContent = text;
+        addLog(`${method} ${path} -> ${res.status}`, res.ok ? 'success' : 'warn');
+      } catch (err) {
+        addLog(`${method} ${path} error: ${err.message}`, 'error');
+      }
+    }
+  </script>
+</body>
+</html>

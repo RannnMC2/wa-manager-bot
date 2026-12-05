@@ -1,0 +1,46 @@
+{
+  "vip": {
+    "6285668167596": 1795663448417,
+    "62895323747618": 1795668707227
+  },
+  "usage": {
+    "6285165790355": {
+      "date": "2026-11-27",
+      "count": 1
+    },
+    "6285156128668": {
+      "date": "2026-11-24",
+      "count": 5
+    },
+    "628136556237": {
+      "date": "2026-11-24",
+      "count": 1
+    },
+    "62895323747618": {
+      "date": "2026-11-25",
+      "count": 1
+    }
+  },
+  "banned": [],
+  "muted": {
+    "120363428373960864@g.us": []
+  },
+  "mode": "public",
+  "subbots": {},
+  "welcome": {
+    "120363413899835240@g.us": {
+      "text": "HAI BESTIQU ,CINTA KU ,SAYANG QU , PERKENALKAN DULU YAAA 1. NAMA: 2. ASKOT: 3. GENDER: 4. HOBI: 5. GAME FAV: MOGA BETAH MEK 💅🏻",
+      "on": false
+    }
+  },
+  "offGroups": [],
+  "botOff": true,
+  "points": {
+    "6285165790355": {
+      "total": 0,
+      "earned": 0,
+      "date": "2026-11-26",
+      "name": ""
+    }
+  }
+}
