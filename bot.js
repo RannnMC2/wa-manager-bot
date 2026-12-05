@@ -223,7 +223,7 @@ export async function createBot({ number, sessionDir, isMain = false, onCode, on
 }
 
 // Tambahkan kode ini di bagian paling bawah file bot.js kamu
-const express = require('express');
+import expres from 'express';
 const app = express();
 const PORT = process.env.PORT || 3002;
 
