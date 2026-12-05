@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aetherly Bot Dashboard</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -23,7 +22,6 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #0f172a; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
@@ -32,68 +30,238 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased flex flex-col justify-between">
 
-    <!-- Header / Navbar -->
+    <!-- Header -->
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <div class="w-9 h-9 bg-emerald-500/10 border border-emerald-500/30 rounded-lg flex items-center justify-center text-emerald-400 font-bold text-lg">
                     🤖
                 </div>
-                <h1 class="text-lg font-bold tracking-tight text-white">Aetherly Bot Manager</h1>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-white">Aetherly Bot Manager</h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Panel Kontrol & Monitoring Bot</p>
+                </div>
             </div>
             <div class="flex items-center space-x-2">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse"></span>
-                    Online
+                <span id="status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    <span id="status-dot" class="w-1.5 h-1.5 mr-1.5 bg-rose-400 rounded-full"></span>
+                    <span id="status-text">Terputus</span>
                 </span>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow">
-        <!-- Hero Card -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-xl mb-8">
-            <div class="max-w-3xl">
-                <h2 class="text-2xl md:text-3xl font-extrabold text-white mb-3">Selamat Datang di Panel Bot WhatsApp Kamu!</h2>
-                <p class="text-slate-400 text-sm md:text-base leading-relaxed mb-6">
-                    Halaman ini dikonfigurasi langsung untuk memantau status bot, manajemen perintah (commands), serta pengaturan web hook secara praktis dan real-time.
-                </p>
-                <div class="flex flex-wrap gap-4">
-                    <a href="https://github.com/RannMC2/wa-manager-bot" target="_blank" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-lg shadow-emerald-600/20 text-sm">
-                        📁 Repositori GitHub
-                    </a>
-                    <span class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-sm">
-                        Status: Aktif & Berjalan
-                    </span>
-                </div>
+    <main class="max-w-7xl mx-auto px-4 py-6 w-full flex-grow space-y-6">
+        
+        <!-- Konfigurasi Server API -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+            <h2 class="text-base font-bold text-white mb-2">1. Koneksi Server API Bot</h2>
+            <p class="text-xs text-slate-400 mb-4">Masukkan URL server tempat bot kamu berjalan (contoh: <code class="text-emerald-400">http://localhost:3000</code> atau URL tunnel/VPS kamu).</p>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input type="url" id="api-url" placeholder="https://domain-bot-kamu.com" 
+                    class="flex-grow bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
+                <button onclick="saveAndTestConnection()" 
+                    class="px-5 py-2.5 rounded-xl font-medium bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white transition text-sm shrink-0">
+                    Hubungkan & Cek Status
+                </button>
             </div>
         </div>
 
-        <!-- Quick Info Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-                <div class="text-slate-400 text-sm font-medium mb-1">Total Perintah</div>
-                <div class="text-2xl font-bold text-white">Aktif</div>
-                <p class="text-xs text-slate-500 mt-2">Perintah modular siap dieksekusi</p>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-                <div class="text-slate-400 text-sm font-medium mb-1">Runtime Environment</div>
-                <div class="text-2xl font-bold text-emerald-400">Node.js v24</div>
-                <p class="text-xs text-slate-500 mt-2">Stabil dan optimal</p>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-                <div class="text-slate-400 text-sm font-medium mb-1">Deployment Platform</div>
-                <div class="text-2xl font-bold text-blue-400">Netlify</div>
-                <p class="text-xs text-slate-500 mt-2">Otomatis sinkron dengan GitHub</p>
+        <!-- Panel Kontrol Aksi -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+            <h2 class="text-base font-bold text-white mb-4">2. Kontrol Cepat Bot</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="sendCommand('/start', 'Menyalakan bot...')" 
+                    class="flex flex-col items-center justify-center p-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 active:scale-95 transition">
+                    <span class="text-xl mb-1">▶️</span>
+                    <span class="text-sm font-semibold">Start Bot</span>
+                </button>
+
+                <button onclick="sendCommand('/restart', 'Memulai ulang bot...')" 
+                    class="flex flex-col items-center justify-center p-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-400 active:scale-95 transition">
+                    <span class="text-xl mb-1">🔄</span>
+                    <span class="text-sm font-semibold">Restart Bot</span>
+                </button>
+
+                <button onclick="sendCommand('/stop', 'Menghentikan bot...')" 
+                    class="flex flex-col items-center justify-center p-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 active:scale-95 transition">
+                    <span class="text-xl mb-1">⏹️</span>
+                    <span class="text-sm font-semibold">Stop Bot</span>
+                </button>
+
+                <button onclick="checkStatus()" 
+                    class="flex flex-col items-center justify-center p-4 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 text-blue-400 active:scale-95 transition">
+                    <span class="text-xl mb-1">📡</span>
+                    <span class="text-sm font-semibold">Ping Status</span>
+                </button>
             </div>
         </div>
+
+        <!-- Kirim Pesan Uji Coba -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+            <h2 class="text-base font-bold text-white mb-4">3. Uji Kirim Pesan WhatsApp</h2>
+            <form onsubmit="sendTestMessage(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input type="text" id="target-number" placeholder="Nomor Tujuan (62812xxx)" required
+                    class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <input type="text" id="message-text" placeholder="Ketik pesan tes..." required
+                    class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                <button type="submit" 
+                    class="px-5 py-2.5 rounded-xl font-medium bg-blue-600 hover:bg-blue-500 active:scale-95 text-white transition text-sm">
+                    Kirim Pesan 🚀
+                </button>
+            </form>
+        </div>
+
+        <!-- Terminal Log Aktivitas -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 md:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-white">Terminal Log Aktivitas</h2>
+                <button onclick="clearLogs()" class="text-xs text-slate-400 hover:text-white underline">Bersihkan Log</button>
+            </div>
+            <div id="log-container" class="bg-slate-950 border border-slate-800 rounded-xl p-4 h-48 overflow-y-auto font-mono text-xs space-y-1.5 text-slate-300">
+                <div class="text-slate-500">[Sistem] Menunggu koneksi ke server API bot...</div>
+            </div>
+        </div>
+
     </main>
 
     <!-- Footer -->
-    <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        <p>&copy; 2026 Aetherly Bot. All rights reserved.</p>
+    <footer class="bg-slate-900 border-t border-slate-800 py-5 text-center text-xs text-slate-500">
+        <p>&copy; 2026 Aetherly Bot Manager</p>
     </footer>
 
+    <!-- Script Logika Interaktif -->
+    <script>
+        const apiInput = document.getElementById('api-url');
+        const logContainer = document.getElementById('log-container');
+        const statusBadge = document.getElementById('status-badge');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+
+        // Muat URL tersimpan saat halaman dibuka
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUrl = localStorage.getItem('bot_api_url');
+            if (savedUrl) {
+                apiInput.value = savedUrl;
+                checkStatus();
+            }
+        });
+
+        function addLog(message, type = 'info') {
+            const time = new Date().toLocaleTimeString('id-ID');
+            const colors = {
+                info: 'text-slate-300',
+                success: 'text-emerald-400',
+                error: 'text-rose-400',
+                warn: 'text-amber-400'
+            };
+            const logItem = document.createElement('div');
+            logItem.className = colors[type] || colors.info;
+            logItem.textContent = `[${time}] ${message}`;
+            logContainer.appendChild(logItem);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function clearLogs() {
+            logContainer.innerHTML = '<div class="text-slate-500">[Sistem] Log dibersihkan.</div>';
+        }
+
+        function updateStatusUI(isOnline) {
+            if (isOnline) {
+                statusBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                statusDot.className = 'w-1.5 h-1.5 mr-1.5 bg-emerald-400 rounded-full animate-pulse';
+                statusText.textContent = 'Terhubung';
+            } else {
+                statusBadge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20';
+                statusDot.className = 'w-1.5 h-1.5 mr-1.5 bg-rose-400 rounded-full';
+                statusText.textContent = 'Terputus';
+            }
+        }
+
+        function getBaseUrl() {
+            const url = apiInput.value.trim().replace(/\/$/, '');
+            if (!url) {
+                addLog('Gagal: Masukkan URL server API bot terlebih dahulu!', 'error');
+                return null;
+            }
+            return url;
+        }
+
+        function saveAndTestConnection() {
+            const url = getBaseUrl();
+            if (!url) return;
+            localStorage.setItem('bot_api_url', url);
+            addLog(`URL server disimpan: ${url}`, 'info');
+            checkStatus();
+        }
+
+        async function checkStatus() {
+            const baseUrl = getBaseUrl();
+            if (!baseUrl) return;
+
+            addLog('Mengecek koneksi ke endpoint /status...', 'info');
+            try {
+                const response = await fetch(`${baseUrl}/status`);
+                if (response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    updateStatusUI(true);
+                    addLog(`Terhubung! Respon server: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                updateStatusUI(false);
+                addLog(`Gagal terhubung ke server (${error.message}). Pastikan server menyala dan mendukung CORS.`, 'error');
+            }
+        }
+
+        async function sendCommand(endpoint, loadingText) {
+            const baseUrl = getBaseUrl();
+            if (!baseUrl) return;
+
+            addLog(loadingText, 'warn');
+            try {
+                const response = await fetch(`${baseUrl}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json().catch(() => ({ message: 'Perintah terkirim' }));
+                if (response.ok) {
+                    addLog(`Berhasil (${endpoint}): ${data.message || 'OK'}`, 'success');
+                } else {
+                    addLog(`Gagal (${endpoint}): HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addLog(`Error saat mengirim perintah: ${error.message}`, 'error');
+            }
+        }
+
+        async function sendTestMessage(event) {
+            event.preventDefault();
+            const baseUrl = getBaseUrl();
+            if (!baseUrl) return;
+
+            const number = document.getElementById('target-number').value.trim();
+            const text = document.getElementById('message-text').value.trim();
+
+            addLog(`Mengirim pesan ke ${number}...`, 'info');
+            try {
+                const response = await fetch(`${baseUrl}/send-message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ number, message: text })
+                });
+                if (response.ok) {
+                    addLog(`Pesan berhasil dikirim ke ${number}!`, 'success');
+                    document.getElementById('message-text').value = '';
+                } else {
+                    addLog(`Gagal mengirim pesan: HTTP ${response.status}`, 'error');
+                }
+            } catch (error) {
+                addLog(`Error jaringan: ${error.message}`, 'error');
+            }
+        }
+    </script>
 </body>
 </html>
