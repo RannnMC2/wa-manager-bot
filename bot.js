@@ -222,5 +222,18 @@ export async function createBot({ number, sessionDir, isMain = false, onCode, on
   return controller
 }
 
+// Tambahkan kode ini di bagian paling bawah file bot.js kamu
+const express = require('express');
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get('/status', (req, res) => {
+    res.status(200).json({ status: 'online', message: 'Bot aktif!' });
+});
+
+app.listen(PORT, () => {
+    console.log(`Server web berjalan di port ${PORT}`);
+});
+
 // END bot.js
 
