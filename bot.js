@@ -1,3 +1,4 @@
+import expres from 'express'
 import { attachHubSock } from './hub/index.js'
 // ============================================================
 //  bot.js - satu "bot" = satu koneksi WhatsApp
@@ -223,7 +224,7 @@ export async function createBot({ number, sessionDir, isMain = false, onCode, on
 }
 
 // Tambahkan kode ini di bagian paling bawah file bot.js kamu
-import expres from 'express';
+const express = require('express');
 const app = express();
 const PORT = process.env.PORT || 3002;
 
